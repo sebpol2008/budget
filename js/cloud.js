@@ -14,23 +14,18 @@
  *
  * Firebase laddas från Googles CDN (gstatic.com) – ingen byggprocess behövs.
  *
- * Firebase-inställningarna (apiKey, projectId …) finns INTE i koden. Man
- * klistrar in dem i appen (Inställningar → Koppla Firebase) och de sparas
- * bara på den enheten, i localStorage. Utan inställningar görs ingenting här.
+ * Vilket Firebase-projekt som används står i firebase-config.js.
  */
 
+import { firebaseConfig } from './firebase-config.js';
 import { getState, subscribe, replaceState } from './store.js';
 import { normalizeState } from './model.js';
 import { openDialog, showToast } from './ui.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1';
 const SYNCED_UID_KEY = 'studentbudget-synced-uid'; // vilket konto den här enheten senast synkade med
-const CONFIG_KEY = 'studentbudget-firebase-config'; // Firebase-inställningarna, bara på den här enheten
-const CONFIG_FIELDS = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId'];
-const REQUIRED_FIELDS = ['apiKey', 'authDomain', 'projectId', 'appId'];
 const PUSH_DELAY_MS = 1500;
 
-let config = null;        // Firebase-inställningarna (från localStorage)
 let fb = null;            // { auth, db, A: auth-funktioner, F: firestore-funktioner }
 let user = null;
 let docRef = null;
@@ -42,69 +37,7 @@ const statusListeners = new Set();
 
 // ---------------------------------------------------------------- status
 
-export const isConfigured = () => Boolean(config?.apiKey && config?.projectId);
-
-/**
- * Plockar ut inställningarna ur texten man kopierat från Firebase Console.
- * Klarar både hela kodsnutten (const firebaseConfig = { apiKey: "…", … })
- * och ren JSON. Returnerar null om något obligatoriskt fält saknas.
- */
-export function parseFirebaseConfig(text) {
-  const result = {};
-  for (const field of CONFIG_FIELDS) {
-    const match = String(text ?? '').match(new RegExp(`["']?${field}["']?\\s*:\\s*["']([^"']+)["']`));
-    if (match) result[field] = match[1].trim();
-  }
-  return REQUIRED_FIELDS.every((f) => result[f]) ? result : null;
-}
-
-function loadConfig() {
-  try {
-    return parseFirebaseConfig(localStorage.getItem(CONFIG_KEY));
-  } catch {
-    return null;
-  }
-}
-
-/** Sparar inställningarna på enheten och startar synken. */
-export async function connectFirebase(newConfig) {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(newConfig));
-  await initCloud();
-}
-
-/** Tar bort inställningarna från enheten (loggar ut först). Laddar om appen. */
-export async function disconnectFirebase() {
-  if (fb && user) await fb.A.signOut(fb.auth);
-  localStorage.removeItem(CONFIG_KEY);
-  localStorage.removeItem(SYNCED_UID_KEY);
-  window.location.reload();
-}
-
-/** { state, at, message, user: { name, email } | null } */
-export function getCloudStatus() {
-  return {
-    ...status,
-    user: user ? { name: user.displayName, email: user.email } : null,
-  };
-}
-
-export function onCloudStatus(listener) {
-  statusListeners.add(listener);
-}
-
-/**
- * state: 'off'        inte uppsatt (firebase-config.js tom)
- *        'loading'    Firebase laddas
- *        'signed-out' redo, inte inloggad
- *        'syncing'    skickar/hämtar
- *        'synced'     allt är uppe i molnet
- *        'offline'    ingen anslutning – synkar när den kommer tillbaka
- *        'error'      något gick fel (message förklarar)
- */
-function setStatus(state, message = '') {
-  status = { state, message, at: state === 'synced' ? new Date() : status.at };
-  for (const listener of statusListeners) listener(getCloudStatus());
-}
+export const isConfigured = () => Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
 // ---------------------------------------------------------------- start
 
@@ -115,14 +48,13 @@ async function loadFirebase() {
     import(`${SDK}/firebase-auth.js`),
     import(`${SDK}/firebase-firestore.js`),
   ]);
-  const firebaseApp = app.initializeApp(config);
+  const firebaseApp = app.initializeApp(firebaseConfig);
   fb = { auth: A.getAuth(firebaseApp), db: F.getFirestore(firebaseApp), A, F };
   return fb;
 }
 
 /** Körs en gång när appen startar. */
 export async function initCloud() {
-  config = loadConfig();
   if (!isConfigured()) return setStatus('off');
   setStatus('loading');
   try {
@@ -186,6 +118,9 @@ export async function signOut() {
 function signInErrorText(err) {
   if (err.code === 'auth/unauthorized-domain') {
     return 'Den här adressen är inte godkänd i Firebase (Authentication → Settings → Authorized domains).';
+  }
+  if (err.code === 'auth/configuration-not-found' || err.code === 'auth/operation-not-allowed') {
+    return 'Google-inloggning är inte påslagen i Firebase än. Gå till Authentication → Sign-in method → Google → Enable → Spara.';
   }
   if (err.code === 'auth/network-request-failed') return 'Ingen internetanslutning.';
   return `Inloggningen misslyckades (${err.code ?? err.message}).`;

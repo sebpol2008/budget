@@ -18,7 +18,7 @@
  * på GitHub Pages, t.ex. https://användarnamn.github.io/budget/
  */
 
-const CACHE_VERSION = 'v13';
+const CACHE_VERSION = 'v14';
 const CACHE_NAME = `budget-${CACHE_VERSION}`;
 
 // Alla filer som appen behöver för att fungera offline.
@@ -40,6 +40,7 @@ const FILES = [
   './js/chart.js',
   './js/backup.js',
   './js/cloud.js',
+  './js/firebase-config.js',
   './js/views/settings.js',
   './js/views/home.js',
   './js/views/log.js',

@@ -1469,36 +1469,6 @@ main {
   font-weight: 600;
 }
 
-.field textarea {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--text);
-  font: 14px/1.4 ui-monospace, Consolas, monospace;
-  resize: vertical;
-}
-
-.field textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.link-button {
-  display: block;
-  width: 100%;
-  min-height: var(--tap);
-  margin-top: 8px;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
 /* ---------- Bottenmeny ---------- */
 
 .bottom-nav {

@@ -26,9 +26,7 @@ import { FALLBACK_CATEGORY_ID } from '../model.js';
 import { openItemDialog, LIST_TEXT } from './item-dialog.js';
 import { runExport, runImport, runReset, backupStatusText } from './backup-ui.js';
 import { backupStatus } from '../backup.js';
-import {
-  getCloudStatus, signIn, signOut, parseFirebaseConfig, connectFirebase, disconnectFirebase,
-} from '../cloud.js';
+import { getCloudStatus, signIn, signOut } from '../cloud.js';
 
 // ---------------------------------------------------------------- render
 
@@ -214,40 +212,10 @@ function renderGoalSection(state, month) {
     </section>`;
 }
 
-/** Dialog där man klistrar in firebaseConfig från Firebase Console. */
-function openConnectDialog() {
-  openDialog({
-    title: 'Koppla Firebase',
-    body: `
-      <p class="muted small">Firebase Console → kugghjulet → <strong>Projektinställningar</strong> → rulla ner till
-      <strong>Dina appar</strong> → kopiera hela <code>firebaseConfig</code> och klistra in här.</p>
-      <label class="field">
-        <span>firebaseConfig</span>
-        <textarea name="config" rows="8" autocomplete="off" autocapitalize="off" spellcheck="false"
-                  placeholder="const firebaseConfig = {&#10;  apiKey: &quot;…&quot;,&#10;  authDomain: &quot;…&quot;,&#10;  …&#10;};"></textarea>
-      </label>
-      <p class="muted small">Sparas bara på den här enheten. Gör samma sak en gång på varje enhet du vill synka.</p>`,
-    submitLabel: 'Koppla',
-    onSubmit(fd) {
-      const config = parseFirebaseConfig(fd.get('config'));
-      if (!config) return 'Hittade inte apiKey, authDomain, projectId och appId. Kopiera hela firebaseConfig.';
-      connectFirebase(config);
-    },
-  });
-}
-
 /** Konto och synk (Google-inloggning via Firebase, se cloud.js). */
 function accountSectionHtml() {
   const cloud = getCloudStatus();
-  if (cloud.state === 'off') {
-    return `
-      <div class="card">
-        <h2 class="card-title">Synka mellan mobil och dator</h2>
-        <p class="muted">Koppla appen till ditt Firebase-projekt för att kunna logga in med Google.
-        Inställningarna sparas bara på den här enheten – inte i koden.</p>
-        <button type="button" class="button button--secondary button--block" data-action="connect-firebase">Koppla Firebase</button>
-      </div>`;
-  }
+  if (cloud.state === 'off') return '';
 
   if (!cloud.user) {
     return `
@@ -260,7 +228,6 @@ function accountSectionHtml() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.2-4.8 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
           ${cloud.state === 'loading' ? 'Laddar …' : 'Logga in med Google'}
         </button>
-        <button type="button" class="link-button" data-action="disconnect-firebase">Koppla bort Firebase från den här enheten</button>
       </div>`;
   }
 
@@ -334,14 +301,6 @@ export function setupSettings(root) {
         break;
       case 'reset':
         runReset();
-        break;
-      case 'connect-firebase':
-        openConnectDialog();
-        break;
-      case 'disconnect-firebase':
-        if (window.confirm('Ta bort Firebase-inställningarna från den här enheten? Din data på enheten finns kvar.')) {
-          disconnectFirebase();
-        }
         break;
       case 'sign-in':
         signIn();
