@@ -39,6 +39,32 @@ const statusListeners = new Set();
 
 export const isConfigured = () => Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
+/** { state, at, message, user: { name, email } | null } */
+export function getCloudStatus() {
+  return {
+    ...status,
+    user: user ? { name: user.displayName, email: user.email } : null,
+  };
+}
+
+export function onCloudStatus(listener) {
+  statusListeners.add(listener);
+}
+
+/**
+ * state: 'off'        inte uppsatt (firebase-config.js tom)
+ *        'loading'    Firebase laddas
+ *        'signed-out' redo, inte inloggad
+ *        'syncing'    skickar/hämtar
+ *        'synced'     allt är uppe i molnet
+ *        'offline'    ingen anslutning – synkar när den kommer tillbaka
+ *        'error'      något gick fel (message förklarar)
+ */
+function setStatus(state, message = '') {
+  status = { state, message, at: state === 'synced' ? new Date() : status.at };
+  for (const listener of statusListeners) listener(getCloudStatus());
+}
+
 // ---------------------------------------------------------------- start
 
 async function loadFirebase() {
