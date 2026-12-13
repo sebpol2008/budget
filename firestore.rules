@@ -1,0 +1,13 @@
+// Säkerhetsregler för Firestore. Klistra in i Firebase Console →
+// Firestore Database → Rules → Publish.
+//
+// Varje användare har ETT dokument: users/{deras uid}.
+// Bara den inloggade användaren själv får läsa eller skriva det.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "studentbudget",
+  "private": true,
+  "description": "Inga beroenden och ingen byggprocess. Filen finns bara så att Node förstår att .js-filerna är ES-moduler när testerna körs.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

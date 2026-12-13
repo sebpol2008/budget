@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: låt appen rita ända ut i hörnen på iPhone (notch),
+       vi hanterar marginalerna själva med env(safe-area-inset-*) i style.css -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Budget</title>
+  <meta name="description" content="Nollbudget för studenter – se vad du har kvar idag, denna vecka och denna månad.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0f1115">
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+
+  <!-- iOS: hemskärmsikon, fullskärmsläge och statusfältets stil -->
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Budget">
+
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <div id="update-banner" class="update-banner" hidden>
+    <button type="button" id="update-button">Ny version finns – tryck för att uppdatera</button>
+  </div>
+
+  <main>
+    <!-- ===== HEM ===== -->
+    <!-- Innehållet ritas av js/views/home.js -->
+    <section class="view" data-view="hem" aria-label="Hem"></section>
+
+    <!-- ===== LOGGA ===== -->
+    <!-- Innehållet ritas av js/views/log.js -->
+    <section class="view" data-view="logga" aria-label="Logga" hidden></section>
+
+    <!-- ===== PLANERING ===== -->
+    <!-- Innehållet ritas av js/views/planning.js -->
+    <section class="view" data-view="planering" aria-label="Planering" hidden></section>
+
+    <!-- ===== MÅL ===== -->
+    <!-- Innehållet ritas av js/views/goals.js -->
+    <section class="view" data-view="mal" aria-label="Sparmål" hidden></section>
+
+    <!-- ===== INSTÄLLNINGAR ===== -->
+    <!-- Innehållet ritas av js/views/settings.js -->
+    <section class="view" data-view="installningar" aria-label="Inställningar" hidden></section>
+  </main>
+
+  <!-- Stora "+"-knappen för att logga ett köp (visas på Hem och Logga) -->
+  <button type="button" id="fab" class="fab" aria-label="Logga köp" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- ===== BOTTENMENY ===== -->
+  <nav class="bottom-nav" aria-label="Huvudmeny">
+    <ul>
+      <li>
+        <a href="#hem">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Hem</span>
+        </a>
+      </li>
+      <li>
+        <a href="#logga">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>Logga</span>
+        </a>
+      </li>
+      <li>
+        <a href="#planering">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span>Planering</span>
+        </a>
+      </li>
+      <li>
+        <a href="#mal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          <span>Mål</span>
+        </a>
+      </li>
+      <li>
+        <a href="#installningar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span>Inställningar</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</body>
+</html>
